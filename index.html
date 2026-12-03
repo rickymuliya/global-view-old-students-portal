@@ -281,7 +281,7 @@ td.amount{font-weight:800;font-variant-numeric:tabular-nums}
   </div>
 
   <div id="adminPanel" class="admin-panel">
-   <div class="admin-top"><strong>Administrator dashboard</strong><button class="btn outline" id="logoutBtn">Sign out</button></div>
+   <div class="admin-top"><strong>Administrator dashboard</strong><button type="button" class="btn outline" id="logoutBtn">Sign out</button></div>
    <p id="adminSummary" class="notice"></p>
 
    <h3>Pending verification</h3>
@@ -312,6 +312,8 @@ td.amount{font-weight:800;font-variant-numeric:tabular-nums}
 </section>
 
 <script>
+"use strict";
+
 const SUPABASE_URL = "https://jrgvoxaadwjltbqqezkc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_keB-CLRS4Oc-KosnIoSxdw_EA4YFrMg";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -320,6 +322,7 @@ const money = n => new Intl.NumberFormat("en-UG").format(Number(n)||0);
 const dateFmt = d => d ? new Date(d).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}) : "—";
 
 function status(el,msg,ok=false){
+ if(!el)return;
  el.textContent=msg;
  el.className="status "+(ok?"ok":"err");
 }
@@ -374,8 +377,8 @@ method.addEventListener("change",()=>{
 document.getElementById("paymentForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
- const f=e.currentTarget;
- const fd=new FormData(f);
+ const form=e.currentTarget;
+ const fd=new FormData(form);
  const btn=document.getElementById("submitBtn");
  const s=document.getElementById("formStatus");
  const amount=Number(fd.get("amount"));
@@ -406,7 +409,7 @@ document.getElementById("paymentForm").addEventListener("submit",async e=>{
     :error.message);
   }else{
    status(s,"Submission received. It will appear in Members Contributed after admin verification.",true);
-   f.reset();
+   form.reset();
    txField.style.display="block";
    txInput.required=true;
    txInput.placeholder="Enter your transaction ID or cash reference";
@@ -433,10 +436,12 @@ async function loadPublic(){
   return;
  }
 
- if(!data.length){
+ const rows=data||[];
+
+ if(!rows.length){
   body.innerHTML='<tr><td colspan="4" class="empty">No approved contributions yet. Be the first to contribute.</td></tr>';
  }else{
-  body.innerHTML=data.map((r,i)=>`
+  body.innerHTML=rows.map((r,i)=>`
    <tr>
     <td>${i+1}</td>
     <td>${escapeHtml(r.full_name)}</td>
@@ -446,12 +451,12 @@ async function loadPublic(){
   `).join("");
  }
 
- const total=data.reduce((a,r)=>a+Number(r.amount),0);
+ const total=rows.reduce((a,r)=>a+Number(r.amount),0);
 
  document.getElementById("totalRaised").textContent=
   "Total approved contributions: UGX "+money(total);
 
- document.getElementById("progressMembers").textContent=money(data.length);
+ document.getElementById("progressMembers").textContent=money(rows.length);
  document.getElementById("progressTotal").textContent="UGX "+money(total);
 }
 
@@ -465,62 +470,99 @@ function escapeHtml(s){
  }[c]));
 }
 
-/* REAL SUPABASE ADMIN AUTHENTICATION */
+/* SUPABASE ADMIN AUTHENTICATION */
 
-const ADMIN_EMAIL = "lubangakeneemmanuel58@gmail.com";
+const ADMIN_EMAIL="lubangakeneemmanuel58@gmail.com";
 
-const ADMIN_USERS = {
+const ADMIN_USERS={
  "mama jolly":"Mama Jolly",
  "inno omo":"Inno Omo",
  "ricky muliya":"Ricky Muliya"
 };
 
-const ADMIN_SESSION_KEY = "gvps_admin_alias";
+const ADMIN_SESSION_KEY="gvps_admin_alias";
 
-let currentAdminUser = null;
-let currentAdminAlias = null;
+let currentAdminUser=null;
+let currentAdminAlias=null;
+let authReady=false;
 
 async function verifyAdmin(){
- const {data:{user},error}=await db.auth.getUser();
+ try{
+  const {data,error}=await db.auth.getUser();
 
- if(error||!user||user.email?.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+  if(error||!data?.user){
+   currentAdminUser=null;
+   currentAdminAlias=null;
+   return false;
+  }
+
+  const user=data.user;
+
+  if(user.email?.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+   currentAdminUser=null;
+   currentAdminAlias=null;
+   await db.auth.signOut();
+   return false;
+  }
+
+  const {data:allowed,error:checkError}=await db.rpc("is_admin");
+
+  if(checkError||allowed!==true){
+   currentAdminUser=null;
+   currentAdminAlias=null;
+   await db.auth.signOut();
+   return false;
+  }
+
+  currentAdminUser=user;
+  currentAdminAlias=sessionStorage.getItem(ADMIN_SESSION_KEY)||"Administrator";
+  return true;
+
+ }catch(err){
+  console.error("Admin verification failed:",err);
   currentAdminUser=null;
+  currentAdminAlias=null;
   return false;
  }
-
- const {data:allowed,error:checkError}=await db.rpc("is_admin");
-
- if(checkError||allowed!==true){
-  currentAdminUser=null;
-  return false;
- }
-
- currentAdminUser=user;
- return true;
 }
 
 function isAdmin(){
- return currentAdminUser!==null;
+ return !!currentAdminUser;
 }
 
 async function showAdmin(){
+ const login=document.getElementById("adminLogin");
+ const panel=document.getElementById("adminPanel");
+
+ // Hide dashboard first. It only becomes visible after verification.
+ panel.classList.remove("show");
+ login.style.display="block";
+
  const ok=await verifyAdmin();
 
- document.getElementById("adminPanel").classList.toggle("show",ok);
- document.getElementById("adminLogin").style.display=ok?"none":"block";
-
  if(ok){
-  currentAdminAlias=sessionStorage.getItem(ADMIN_SESSION_KEY)||"Administrator";
+  login.style.display="none";
+  panel.classList.add("show");
+  document.getElementById("adminSummary").textContent=
+   "Signed in as "+currentAdminAlias;
   await loadAdmin();
+ }else{
+  currentAdminUser=null;
+  panel.classList.remove("show");
+  login.style.display="block";
  }
 }
+
+/* LOGIN FORM */
 
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
- const fd=new FormData(e.currentTarget);
+ // Capture the form before awaiting anything.
+ const form=e.currentTarget;
+ const fd=new FormData(form);
  const s=document.getElementById("loginStatus");
- const btn=e.currentTarget.querySelector("button");
+ const btn=form.querySelector('button[type="submit"]');
 
  const username=String(fd.get("username")||"")
   .trim().toLowerCase().replace(/\s+/g," ");
@@ -528,7 +570,12 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  const password=String(fd.get("password")||"");
 
  if(!ADMIN_USERS[username]){
-  status(s,"Invalid admin username.");
+  status(s,"Invalid admin username. Use Mama Jolly, Inno Omo or Ricky Muliya.");
+  return;
+ }
+
+ if(!password){
+  status(s,"Enter your administrator password.");
   return;
  }
 
@@ -546,7 +593,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
    return;
   }
 
-  if(!data.user||data.user.email?.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+  if(!data?.user||data.user.email?.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
    await db.auth.signOut();
    status(s,"Unexpected account returned. Access denied.");
    return;
@@ -554,7 +601,13 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 
   const {data:allowed,error:checkError}=await db.rpc("is_admin");
 
-  if(checkError||allowed!==true){
+  if(checkError){
+   await db.auth.signOut();
+   status(s,"Could not verify administrator access: "+checkError.message);
+   return;
+  }
+
+  if(allowed!==true){
    await db.auth.signOut();
    status(s,"This account is not authorised as an administrator.");
    return;
@@ -562,13 +615,19 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 
   currentAdminUser=data.user;
   currentAdminAlias=ADMIN_USERS[username];
-
   sessionStorage.setItem(ADMIN_SESSION_KEY,currentAdminAlias);
+
+  // Reset using the saved form reference, not e.currentTarget.
+  form.reset();
 
   status(s,"Welcome, "+currentAdminAlias+". Login successful.",true);
 
-  document.getElementById("loginForm").reset();
-  await showAdmin();
+  document.getElementById("adminLogin").style.display="none";
+  document.getElementById("adminPanel").classList.add("show");
+  document.getElementById("adminSummary").textContent=
+   "Signed in as "+currentAdminAlias;
+
+  await loadAdmin();
 
  }catch(err){
   status(s,"Login error: "+err.message);
@@ -578,26 +637,42 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  }
 });
 
+/* SIGN OUT */
+
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
- const {error}=await db.auth.signOut();
+ const btn=document.getElementById("logoutBtn");
+ btn.disabled=true;
 
- if(error){
-  alert("Sign out failed: "+error.message);
-  return;
+ try{
+  const {error}=await db.auth.signOut();
+
+  if(error){
+   alert("Sign out failed: "+error.message);
+   return;
+  }
+
+  currentAdminUser=null;
+  currentAdminAlias=null;
+  sessionStorage.removeItem(ADMIN_SESSION_KEY);
+
+  document.getElementById("adminPanel").classList.remove("show");
+  document.getElementById("adminLogin").style.display="block";
+
+  const loginForm=document.getElementById("loginForm");
+  loginForm.reset();
+
+  const s=document.getElementById("loginStatus");
+  s.className="status";
+  s.textContent="";
+
+ }catch(err){
+  alert("Sign out failed: "+err.message);
+ }finally{
+  btn.disabled=false;
  }
-
- currentAdminUser=null;
- currentAdminAlias=null;
-
- sessionStorage.removeItem(ADMIN_SESSION_KEY);
-
- document.getElementById("adminPanel").classList.remove("show");
- document.getElementById("adminLogin").style.display="block";
-
- const s=document.getElementById("loginStatus");
- s.className="status";
- s.textContent="";
 });
+
+/* ADMIN CONTRIBUTION LISTS */
 
 async function loadAdmin(){
  if(!isAdmin())return;
@@ -615,8 +690,9 @@ async function loadAdmin(){
   return;
  }
 
- const p=data.filter(x=>x.status==="pending");
- const a=data.filter(x=>x.status==="approved");
+ const rows=data||[];
+ const p=rows.filter(x=>x.status==="pending");
+ const a=rows.filter(x=>x.status==="approved");
 
  document.getElementById("adminSummary").textContent=
   `${p.length} pending · ${a.length} approved · UGX ${
@@ -630,8 +706,8 @@ async function loadAdmin(){
    <td>${escapeHtml(x.payment_method)}<br><small>${escapeHtml(x.transaction_id||"Cash")}</small></td>
    <td>${dateFmt(x.created_at)}</td>
    <td>
-    <button class="btn gold" onclick="approve('${x.id}')">Approve</button>
-    <button class="btn danger" onclick="reject('${x.id}')">Reject</button>
+    <button class="btn gold" onclick="approve('${escapeHtml(x.id)}')">Approve</button>
+    <button class="btn danger" onclick="reject('${escapeHtml(x.id)}')">Reject</button>
    </td>
   </tr>
  `).join(""):'<tr><td colspan="5" class="empty">No pending submissions.</td></tr>';
@@ -641,13 +717,13 @@ async function loadAdmin(){
    <td>${escapeHtml(x.full_name)}</td>
    <td>${money(x.amount)}</td>
    <td>${escapeHtml(x.payment_method)}</td>
-   <td><button class="btn danger" onclick="removeContribution('${x.id}')">Delete</button></td>
+   <td><button class="btn danger" onclick="removeContribution('${escapeHtml(x.id)}')">Delete</button></td>
   </tr>
  `).join(""):'<tr><td colspan="4" class="empty">No approved contributions.</td></tr>';
 }
 
 async function approve(id){
- if(!isAdmin())return;
+ if(!isAdmin()||!currentAdminUser)return;
 
  const {error}=await db
   .from("contributions")
@@ -659,7 +735,7 @@ async function approve(id){
   .eq("id",id);
 
  if(error){
-  alert(error.message);
+  alert("Approval failed: "+error.message);
  }else{
   await loadAdmin();
   await loadPublic();
@@ -675,7 +751,7 @@ async function reject(id){
   .update({status:"rejected"})
   .eq("id",id);
 
- if(error)alert(error.message);
+ if(error)alert("Rejection failed: "+error.message);
  else await loadAdmin();
 }
 
@@ -689,7 +765,7 @@ async function removeContribution(id){
   .eq("id",id);
 
  if(error){
-  alert(error.message);
+  alert("Delete failed: "+error.message);
  }else{
   await loadAdmin();
   await loadPublic();
@@ -700,19 +776,28 @@ window.approve=approve;
 window.reject=reject;
 window.removeContribution=removeContribution;
 
+/* CASH CONTRIBUTION FORM */
+
 document.getElementById("cashForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
+ // Capture the form before asynchronous database operations.
+ const form=e.currentTarget;
+
  if(!isAdmin()||!currentAdminUser)return;
 
- const fd=new FormData(e.currentTarget);
+ const fd=new FormData(form);
  const s=document.getElementById("cashStatus");
+ const btn=form.querySelector('button[type="submit"]');
  const amount=Number(fd.get("amount"));
 
  if(!Number.isSafeInteger(amount)||amount<2000){
   status(s,"Minimum cash contribution is UGX 2,000.");
   return;
  }
+
+ btn.disabled=true;
+ btn.textContent="Saving…";
 
  const row={
   full_name:String(fd.get("full_name")).trim(),
@@ -724,15 +809,22 @@ document.getElementById("cashForm").addEventListener("submit",async e=>{
   approved_by:currentAdminUser.id
  };
 
- const {error}=await db.from("contributions").insert(row);
+ try{
+  const {error}=await db.from("contributions").insert(row);
 
- if(error){
-  status(s,error.message);
- }else{
-  status(s,"Cash contribution recorded and approved.",true);
-  e.currentTarget.reset();
-  await loadAdmin();
-  await loadPublic();
+  if(error){
+   status(s,error.message);
+  }else{
+   status(s,"Cash contribution recorded and approved.",true);
+   form.reset();
+   await loadAdmin();
+   await loadPublic();
+  }
+ }catch(err){
+  status(s,"Could not save cash contribution: "+err.message);
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Add and approve cash payment";
  }
 });
 
@@ -761,10 +853,32 @@ document.querySelectorAll("[data-go]").forEach(b=>
  b.addEventListener("click",()=>activateTab(b.dataset.go))
 );
 
-/* INITIAL LOAD AND SESSION RESTORATION */
+/* AUTH SESSION RESTORATION */
 
-loadPublic();
-showAdmin();
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  currentAdminUser=null;
+  currentAdminAlias=null;
+  sessionStorage.removeItem(ADMIN_SESSION_KEY);
+
+  document.getElementById("adminPanel").classList.remove("show");
+  document.getElementById("adminLogin").style.display="block";
+ }
+});
+
+/* INITIAL LOAD */
+
+async function initialisePortal(){
+ await loadPublic();
+
+ // The dashboard remains hidden until the Supabase session
+ // and administrator permission have both been checked.
+ await showAdmin();
+
+ authReady=true;
+}
+
+initialisePortal();
 
 </script>
 </body>
