@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06194d">
+<title>Global View Preparatory School | Old Students Annual Gathering</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Montserrat:wght@400;600;700;800;900&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#06194d;--blue2:#092c78;--blue3:#0a48a4;--gold:#ffd21a;--gold2:#ffe98a;--white:#fff;--red:#e51b2b;--green:#00a83b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#04143f;color:#fff;font-family:Montserrat,Arial,sans-serif}
+.page{width:min(100%,1024px);margin:0 auto;overflow:hidden;position:relative;background:
+ radial-gradient(ellipse at 5% 4%,#f8cb1c 0,#b27b00 4%,transparent 17%),
+ radial-gradient(ellipse at 98% 3%,#0a4ba8 0,transparent 25%),
+ linear-gradient(145deg,#04123b 0%,#06317f 43%,#041744 100%);box-shadow:0 0 45px #0009}
+.page:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.7;background:
+ linear-gradient(148deg,transparent 0 4%,#ffd21a 4.15%,#fff1a5 4.35%,#0c3d91 5.3%,transparent 8%),
+ linear-gradient(154deg,transparent 0 68%,#ffd21a 68.2%,#fff2a3 68.45%,#0b3d91 69.3%,transparent 73%),
+ radial-gradient(ellipse at 0 45%,#0877e8aa,transparent 22%),
+ radial-gradient(ellipse at 100% 56%,#0750b5aa,transparent 25%)}
+.page:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;background-image:repeating-linear-gradient(120deg,transparent 0 70px,#8bbaff 72px,transparent 74px 145px)}
+.content{position:relative;z-index:1;padding:12px 16px 0}
+.hero{text-align:center;padding:4px 10px 10px;position:relative}
+.crest{width:118px;height:118px;object-fit:contain;display:block;margin:0 auto 4px;filter:drop-shadow(0 5px 10px #0009)}
+.school-name{font-family:Oswald,Impact,sans-serif;font-size:clamp(1.55rem,4.6vw,3.1rem);font-weight:700;line-height:1.04;letter-spacing:1px;text-shadow:0 3px 5px #0009;margin:0 auto;text-transform:uppercase}
+.school-place{font-family:"Dancing Script",cursive;color:var(--gold);font-size:clamp(1.55rem,4vw,2.7rem);font-weight:700;line-height:1.05;margin:2px 0 0}
+.gold-rule{height:3px;width:min(78%,760px);margin:0 auto 6px;background:var(--gold);box-shadow:0 2px 7px #0008}
+.motto{font-family:"Dancing Script",cursive;font-size:clamp(1.05rem,2.8vw,1.9rem);margin:2px 0 10px;color:#fff;text-shadow:0 2px 5px #0008}
+.event-pill{margin:0 auto 10px;width:96%;border-radius:50px;padding:6px 10px;background:linear-gradient(#fff18a,#ffc400 55%,#e9a900);color:#071d52;font-family:Oswald,Impact,sans-serif;font-weight:700;font-size:clamp(1.05rem,3.2vw,2.2rem);line-height:1.12;box-shadow:0 4px 12px #0007;border:2px solid #fff0a0}
+.event-date{font-family:Oswald,Impact,sans-serif;font-size:clamp(1.55rem,4.4vw,3rem);font-weight:700;line-height:1.15;text-shadow:0 3px 5px #0009;margin:4px 0}
+.date-icon{color:var(--gold);margin-right:10px}
+.event-motto{font-family:"Dancing Script",cursive;font-size:clamp(1.05rem,2.8vw,1.8rem);margin:0 0 10px}
+.event-motto b{color:var(--gold);font-family:Montserrat,sans-serif}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 5px 18px}
+.info-panel{border:2px solid #f8d94e;border-radius:25px;padding:28px 18px 18px;position:relative;background:#041a4d88;min-height:205px}
+.panel-title{position:absolute;top:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:95%;background:linear-gradient(#fff18a,#ffc400);color:#071c50;border-radius:30px;padding:5px 22px;font-family:Oswald,Impact,sans-serif;font-size:clamp(1.05rem,2.5vw,1.65rem);font-weight:700;box-shadow:0 3px 10px #0007}
+.detail-line{display:flex;align-items:flex-start;gap:12px;font-family:Oswald,Arial,sans-serif;font-size:clamp(1rem,2.3vw,1.45rem);line-height:1.3;margin:6px 0}
+.detail-icon{color:var(--gold);font-size:1.5em;line-height:1;min-width:28px;text-align:center}
+.detail-line strong{font-weight:700}
+.activity-line{display:flex;align-items:center;gap:12px;font-family:Oswald,Arial,sans-serif;font-size:clamp(1rem,2.2vw,1.35rem);line-height:1.28;margin:4px 0}
+.tick{width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:var(--gold);color:#09225b;font-family:Arial,sans-serif;font-weight:900;display:grid;place-items:center;font-size:17px}
+.payments{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:16px 0 14px}
+.pay-card{border-radius:25px;padding:15px 10px 13px;min-height:215px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:#071a4c;border:2px solid #ffffffb8;box-shadow:0 7px 18px #0008}
+.pay-card.mtn-card{background:linear-gradient(145deg,#ffe900,#ffbd00)}
+.pay-card.airtel-card{background:linear-gradient(145deg,#fff,#ffc8ce)}
+.pay-card.cash-card{background:linear-gradient(145deg,#fff,#dce6ff)}
+.logo-mtn{font-family:Montserrat,sans-serif;font-weight:900;font-style:italic;color:#fff;background:#07519a;border-radius:50%;padding:5px 20px;font-size:clamp(1.8rem,4vw,3rem);line-height:1.25;margin:0 auto 7px;min-width:145px}
+.logo-airtel{font-family:Montserrat,sans-serif;color:#ed1c24;font-size:clamp(2rem,4.5vw,3.1rem);font-weight:900;line-height:1.2;letter-spacing:-2px}
+.airtel-mark{display:block;font-size:2.2rem;line-height:.75;font-weight:900}
+.cash-icon{font-size:3.2rem;line-height:1.2}
+.pay-label{font-family:Oswald,Arial,sans-serif;font-size:clamp(1rem,2vw,1.35rem);font-weight:700;line-height:1.2;margin:4px 0;color:#071a4c}
+.account-name{font-family:Montserrat,sans-serif;font-size:1rem;font-weight:900;color:#061743;margin:7px 0 0}
+.account-caption{font-size:.72rem;color:#26385b;font-weight:700}
+.dial{display:block;width:100%;border-radius:30px;padding:9px 7px;background:#062b72;color:#fff;text-decoration:none;font-family:Oswald,Arial,sans-serif;font-weight:700;font-size:1.08rem;box-shadow:0 3px 8px #0004}
+.airtel-card .dial{background:#df1728}.cash-card .dial{background:#09265f}
+.progress{border:2px solid #50d7ff;border-radius:25px;background:#03184bbd;padding:12px 15px 14px;box-shadow:inset 0 0 18px #1d75d955,0 5px 15px #0007;margin:12px 0 18px}
+.progress-title{font-family:Oswald,Arial,sans-serif;font-size:clamp(1.25rem,3vw,2rem);font-weight:700;margin:0 0 8px;text-align:left}
+.progress-title span{color:var(--gold);font-size:1.25em;margin-right:7px}
+.progress-grid{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;text-align:center}
+.progress-item{padding:4px 8px;border-right:2px solid #e4eaff}
+.progress-item:last-child{border:0}
+.progress-number{font-family:Oswald,Impact,sans-serif;color:var(--gold);font-size:clamp(1.7rem,4vw,3rem);font-weight:700;line-height:1.1}
+.progress-label{font-family:Oswald,Arial,sans-serif;font-size:clamp(.8rem,1.8vw,1.2rem);line-height:1.2}
+.progress-icon{font-size:2.5rem;display:block}
+.progress-item:last-child .progress-number{color:#68ef16}
+.closing{text-align:center;font-family:"Dancing Script",cursive;font-size:clamp(1.6rem,4vw,3rem);padding:2px 0 18px}
+.closing:after{content:"";display:block;width:42%;height:7px;border-bottom:5px solid var(--gold);border-radius:50%;margin:0 auto}
+footer{position:relative;z-index:1;text-align:center;color:#061a4a;background:linear-gradient(#ffe984,#ffc400);padding:16px 8px;font-family:Oswald,Arial,sans-serif;font-size:clamp(.9rem,2.2vw,1.4rem);font-weight:700}
+.section{background:#fff;color:#17243a;border:1px solid #e5eaf2;border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 8px 26px #0003}
+.section h2{text-align:center;color:#071b4c;margin:0 0 15px;font-family:Oswald,Arial,sans-serif}
+.section .notice{color:#56647b}
+.event-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.meta{background:#f4f7fc;border-radius:12px;padding:14px;text-align:center}.meta small{display:block;color:#68758a;font-weight:700;text-transform:uppercase;font-size:.68rem}.meta strong{display:block;margin-top:5px;color:#071b4c}
+.activities{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}.activity{background:#fff8e3;border:1px solid #f2df9f;color:#654d09;border-radius:30px;padding:9px 14px;font-weight:700;font-size:.9rem}
+.notice{text-align:center;color:#68758a;margin:0}.min-amount{color:#087b55;font-weight:900;font-size:1.6rem;text-align:center;margin:4px 0 0}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:.83rem;font-weight:800;color:#34445c}
+input,select{width:100%;margin-top:6px;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font:inherit;background:white;color:#17243a}
+.full{grid-column:1/-1}form button{width:100%}
+.btn{border:0;border-radius:10px;background:#061d52;color:white;padding:11px 15px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block;margin-top:11px}.btn.gold{background:#ffd21a;color:#251c04}.btn.outline{background:white;color:#061d52;border:1px solid #cbd5e1}.btn.danger{background:#b42332}.btn:disabled{opacity:.5;cursor:not-allowed}
+.status{display:none;margin:12px 0 0;padding:12px;border-radius:10px;text-align:center;font-weight:700}.status.ok{display:block;background:#e8f7ef;color:#17633c}.status.err{display:block;background:#fff0f0;color:#a21d2b}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:540px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e8edf4;font-size:.9rem}th{background:#f4f7fc;color:#071b4c}td.amount{font-weight:800;font-variant-numeric:tabular-nums}.empty{text-align:center;color:#68758a;padding:18px}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.admin-panel{display:none}.admin-panel.show{display:block}.pending-row button{margin:2px}
+@media(max-width:650px){.content{padding:12px 10px 0}.crest{width:58px;height:58px}.info-grid{grid-template-columns:1fr;gap:22px}.info-panel{min-height:0}.payments{grid-template-columns:1fr;gap:11px}.pay-card{min-height:180px}.progress-grid{grid-template-columns:1fr 1fr 1fr}.progress-item{padding:4px}.progress-icon{font-size:1.8rem}.progress-label{font-size:.75rem}.section{padding:17px 13px}form{grid-template-columns:1fr}.full{grid-column:auto}}
+
+/* Compact tabbed portal */
+body{padding-bottom:76px}
+.tabbar{position:sticky;top:0;z-index:20;display:flex;gap:5px;overflow-x:auto;padding:9px 10px;background:#04143ff2;backdrop-filter:blur(12px);border-bottom:1px solid #ffd21a88;scrollbar-width:none}
+.tabbar button{flex:1 0 auto;border:1px solid #d7b84488;border-radius:24px;padding:10px 13px;background:#09265f;color:#fff;font:700 .82rem Montserrat,Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.tabbar button.active{background:linear-gradient(#fff18a,#ffc400);color:#06194d;border-color:#fff0a0;box-shadow:0 3px 10px #0006}
+.tabpage{display:none;max-width:1024px;margin:0 auto;padding:16px 14px 26px;animation:fadein .2s ease}
+.tabpage.active{display:block}
+@keyframes fadein{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page .content{padding-bottom:2px}
+.home-summary{max-width:720px;margin:0 auto 14px;text-align:center;color:#fff;font-size:.92rem;line-height:1.6}
+.home-next{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.home-next button,.next-step{border:0;border-radius:30px;padding:12px 20px;background:linear-gradient(#fff18a,#ffc400);color:#071b4c;font-weight:900;cursor:pointer}
+.payment-stack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.payment-stack .pay-card{min-height:205px}
+.whatsapp{background:#087d45!important;color:white!important}
+.dial-action{border:0;cursor:pointer}
+.payment-actions{width:100%;display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}
+.payment-actions .dial{margin:0}
+.copy-number{width:100%;border:1px solid #09265f;border-radius:30px;padding:8px 7px;background:#fff;color:#09265f;font-family:Oswald,Arial,sans-serif;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 2px 6px #0002}
+.airtel-card .copy-number{border-color:#df1728;color:#c91525}
+.give-more{margin:13px auto 0;padding:12px 14px;border-radius:13px;background:#fff8df;border:1px solid #f0d36b;color:#674900;text-align:center;font-weight:800;line-height:1.5}
+.mobile-steps{margin:12px auto 0;padding:12px 14px;border-radius:12px;background:#f1f6ff;color:#18345e;font-size:.82rem;line-height:1.6}
+.step-note{font-size:.83rem;color:#59677d;text-align:center;margin:0 0 15px;line-height:1.5}
+.hero{padding:3px 8px 5px}.crest{width:68px;height:68px;margin:0 auto;object-fit:contain}.school-name{font-size:clamp(1.25rem,3.5vw,2.25rem);line-height:1}.school-place{font-size:1.35rem;margin:0}.gold-rule{margin:2px auto 4px;height:2px}.motto{font-size:.95rem;margin:1px 0 5px}.event-pill{padding:5px 8px;margin-bottom:5px;font-size:clamp(.95rem,2.7vw,1.5rem)}.event-date{font-size:clamp(1.25rem,3.2vw,2rem);margin:2px 0}.event-motto{font-size:.95rem;margin:0 0 3px}@media(max-width:650px){.hero{padding:2px 6px 4px}.crest{width:58px;height:58px}.school-name{font-size:1.28rem}.school-place{font-size:1.15rem}.motto{font-size:.82rem}.event-pill{font-size:1rem}.event-date{font-size:1.45rem}.event-motto{font-size:.82rem}.tabbar{justify-content:flex-start}.tabbar button{padding:10px 12px}.payment-stack{grid-template-columns:1fr}.payment-stack .pay-card{min-height:170px}.tabpage{padding:12px 10px 22px}.event-pill{font-size:1.35rem}.event-date{font-size:2rem}.hero{padding-bottom:8px}}
+
+.badge-only{min-height:0;padding:3px 6px 4px!important;margin:0!important}
+.badge-only .crest{width:68px;height:68px;margin:0 auto!important}
+.page .content{padding:3px 8px 0!important}
+.page .tabbar{margin:0;position:relative;top:auto}
+@media(max-width:650px){.badge-only .crest{width:58px;height:58px}.page .content{padding:2px 6px 0!important}}
+
+/* Full-portal watermark: badge appears behind all portal content, not in the header. */
+body{position:relative;isolation:isolate;background:#04143f}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url("badge.png") center center/min(92vw,900px) auto no-repeat;opacity:.12}
+.page{background:transparent;box-shadow:none}
+.page,.tabpage{position:relative;z-index:1}
+.section{background:rgba(255,255,255,.93)}
+</style>
+</head>
+<body>
+<div class="page">
+ <nav class="tabbar" aria-label="Portal sections">
+ <button class="active" data-tab="home">⌂ Home</button>
+ <button data-tab="payment">₵ Payment</button>
+ <button data-tab="register">✎ Register</button>
+ <button data-tab="members">★ Members Contributed</button>
+ <button data-tab="admin">▣ Admin</button>
+ </nav>
+</div>
+
+<section class="tabpage active" id="home">
+ <div class="home-summary">Reconnect with old classmates, contribute towards the gathering and help make the day memorable. Everyone is welcome.</div>
+ <section class="info-grid">
+  <div class="info-panel"><div class="panel-title">Event Details</div>
+   <div class="detail-line"><span class="detail-icon">▦</span><span><strong>Date:</strong> 21 December 2026</span></div>
+   <div class="detail-line"><span class="detail-icon">◉</span><span><strong>Contribution:</strong> Minimum UGX 2,000</span></div>
+   <div class="detail-line"><span class="detail-icon">✦</span><span><strong>Access:</strong> Open to everyone</span></div>
+  </div>
+  <div class="info-panel"><div class="panel-title">Activities &amp; Programmes</div>
+   <div class="activity-line"><span class="tick">✓</span>Goat roasting</div>
+   <div class="activity-line"><span class="tick">✓</span>Career guidance and mentorship</div>
+   <div class="activity-line"><span class="tick">✓</span>Football</div>
+   <div class="activity-line"><span class="tick">✓</span>Netball</div>
+   <div class="activity-line"><span class="tick">✓</span>Scrabble</div>
+   <div class="activity-line"><span class="tick">✓</span>Other fun and social activities</div>
+  </div>
+ </section>
+ <section class="progress">
+  <h2 class="progress-title"><span>▥</span>Our Contribution Progress</h2>
+  <div class="progress-grid">
+   <div class="progress-item"><span class="progress-icon">👥</span><div class="progress-number" id="progressMembers">—</div><div class="progress-label">Members Contributed</div></div>
+   <div class="progress-item"><span class="progress-icon">💰</span><div class="progress-number" id="progressTotal">UGX —</div><div class="progress-label">Total Collected</div></div>
+   <div class="progress-item"><span class="progress-icon">✔️</span><div class="progress-number">Live</div><div class="progress-label">Verified Contributions</div></div>
+  </div>
+ </section>
+ <div class="closing">Together, we keep the GVPS spirit alive!</div>
+ <div class="home-next"><button type="button" data-go="payment">Continue to Payment →</button><button type="button" data-go="register">Already paid? Register →</button></div>
+</section>
+
+<section class="tabpage" id="payment">
+ <section class="section">
+  <h2>Choose Your Payment Method</h2>
+  <p class="step-note">Choose MTN or Airtel, enter the amount you wish to give, then follow the mobile-money menu to send your contribution. UGX 2,000 is the minimum — every extra amount helps us make the gathering better.</p>
+  <div class="payment-stack">
+   <div class="pay-card mtn-card"><div class="logo-mtn">MTN</div><div class="pay-label">Contribute via<br>MTN Mobile Money</div><div class="account-name">Evelyn Acan</div><div class="account-caption">Registered account name</div><div class="payment-actions"><button class="dial dial-action" type="button" onclick="startMobileMoney('MTN')">☎ Dial MTN</button><button class="copy-number" type="button" onclick="copyText('0761245836')">▣ Copy Number</button></div></div>
+   <div class="pay-card airtel-card"><div><span class="airtel-mark">❧</span><div class="logo-airtel">airtel</div></div><div class="pay-label">Contribute via<br>Airtel Money</div><div class="account-name">Michael Okura</div><div class="account-caption">Registered account name</div><div class="payment-actions"><button class="dial dial-action" type="button" onclick="startMobileMoney('Airtel')">☎ Dial Airtel</button><button class="copy-number" type="button" onclick="copyText('0754909640')">▣ Copy Number</button></div></div>
+   <div class="pay-card cash-card"><div class="cash-icon">💵</div><div class="pay-label">Contribute with<br>Cash</div><div class="account-name">Cash contribution</div><div class="account-caption">Contact the organiser directly</div><a class="dial whatsapp" href="https://wa.me/256748185680?text=Hello%2C%20I%20would%20like%20to%20make%20a%20cash%20contribution%20towards%20the%20Global%20View%20Preparatory%20School%20Old%20Students%20Annual%20Gathering%20on%2021%20December%202026.%20Please%20guide%20me." target="_blank" rel="noopener">WhatsApp Organiser</a></div>
+  </div>
+  <div class="give-more">🎉 Feel free to contribute MORE than UGX 2,000! Every additional shilling supports our reunion, activities and shared memories. 💛</div>
+  <div class="mobile-steps"><strong>Before confirming:</strong> Check that the recipient name matches the name shown above, enter your chosen amount, and only enter your PIN on the official MTN/Airtel menu on your phone. Never share your PIN with anyone. After payment, save the transaction ID and submit it under Register.</div>
+  <div class="home-next"><button type="button" data-go="register">I have paid — Register →</button></div>
+ </section>
+</section>
+
+<section class="tabpage" id="register">
+ <section class="section">
+  <h2>Register Your Contribution</h2>
+  <p class="step-note">Complete all fields. Your transaction ID is compulsory. Your submission stays pending until an administrator verifies and approves it.</p>
+  <form id="paymentForm" style="margin-top:15px">
+   <label>Full name<input name="full_name" required minlength="2" maxlength="100" placeholder="Your full name"></label>
+   <label>Telephone number<input name="phone" required maxlength="20" placeholder="e.g. 07XXXXXXXX"></label>
+   <label>Amount (UGX)<input name="amount" type="number" min="2000" step="1000" required placeholder="Minimum 2000"></label>
+   <label>Payment method<select name="payment_method" id="paymentMethod" required><option value="">Select method</option><option value="MTN">MTN Mobile Money</option><option value="Airtel">Airtel Money</option><option value="Cash">Cash</option></select></label>
+   <label class="full" id="transactionField">Transaction ID / cash receipt reference<input name="transaction_id" id="transactionId" required maxlength="80" placeholder="Enter your transaction ID or cash reference"></label>
+   <div class="full"><button class="btn gold" type="submit" id="submitBtn">Submit registration</button><div id="formStatus" class="status"></div></div>
+  </form>
+ </section>
+</section>
+
+<section class="tabpage" id="members">
+ <section class="section"><h2>Members Contributed</h2><p class="step-note">Approved contributors are listed in the order their payments were first submitted — earliest payment first.</p>
+  <div class="table-wrap"><table><thead><tr><th>No.</th><th>Name</th><th>Amount (UGX)</th><th>Date</th></tr></thead><tbody id="membersBody"><tr><td colspan="4" class="empty">Loading approved contributions…</td></tr></tbody></table></div>
+  <p id="totalRaised" class="notice" style="margin-top:14px;font-weight:900;color:#087b55"></p>
+ </section>
+</section>
+
+<section class="tabpage" id="admin">
+ <section class="section"><h2>Administrator Access</h2>
+  <div id="adminLogin"><form id="loginForm">
+   <label>Email<input name="email" type="email" required autocomplete="username" placeholder="Admin email"></label>
+   <label>Password<input name="password" type="password" required autocomplete="current-password" placeholder="Admin password"></label>
+   <div class="full"><button class="btn" type="submit">Admin sign in</button><div id="loginStatus" class="status"></div></div>
+  </form></div>
+  <div id="adminPanel" class="admin-panel">
+   <div class="admin-top"><strong>Administrator dashboard</strong><button class="btn outline" id="logoutBtn">Sign out</button></div>
+   <p id="adminSummary" class="notice"></p>
+   <h3>Pending verification</h3><div class="table-wrap"><table><thead><tr><th>Name / phone</th><th>Amount</th><th>Method / ID</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="pendingBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+   <h3>Approved contributions</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Amount</th><th>Method</th><th>Action</th></tr></thead><tbody id="adminApprovedBody"></tbody></table></div>
+   <h3>Record a cash contribution</h3><form id="cashForm">
+    <label>Full name<input name="full_name" required></label><label>Telephone number<input name="phone" required></label><label>Amount (UGX)<input name="amount" type="number" min="2000" required></label>
+    <div class="full"><button class="btn gold" type="submit">Add and approve cash payment</button><div id="cashStatus" class="status"></div></div>
+   </form>
+  </div>
+ </section>
+</section>
+
+<script>
+const SUPABASE_URL = "https://jrgvoxaadwjltbqqezkc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_keB-CLRS4Oc-KosnIoSxdw_EA4YFrMg";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const money = n => new Intl.NumberFormat("en-UG").format(Number(n)||0);
+const dateFmt = d => d ? new Date(d).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}) : "—";
+function status(el,msg,ok=false){el.textContent=msg;el.className="status "+(ok?"ok":"err");}
+function startMobileMoney(network){
+ const amountText=prompt("Enter your contribution amount in UGX.\nMinimum: 2,000. You may give more.", "2000");
+ if(amountText===null)return;
+ const amount=Number(String(amountText).replace(/[, ]/g,""));
+ if(!Number.isSafeInteger(amount)||amount<2000){
+   alert("Please enter a whole-number amount of UGX 2,000 or more.");
+   return;
+ }
+ const isMtn=network==="MTN";
+ const number=isMtn?"0761245836":"0754909640";
+ const account=isMtn?"Evelyn Acan":"Michael Okura";
+ const ussd=isMtn?"*165#":"*185#";
+ const dialUri="tel:"+ussd.replace(/#/g,"%23");
+ const note=(isMtn?"MTN MOBILE MONEY":"AIRTEL MONEY")+
+   "\nRecipient: "+account+
+   "\nSend to: "+number+
+   "\nAmount: UGX "+money(amount)+
+   "\n\nYour phone will open the official network menu. Select Send Money and enter the recipient number and amount shown here. Check the recipient name before confirming. Enter your PIN only on the official network prompt. The portal cannot pre-fill or control the network menu.";
+ if(!confirm(note+"\n\nOpen the network menu now?"))return;
+ window.location.href=dialUri;
+}
+async function copyText(v){try{await navigator.clipboard.writeText(v);alert("Copied: "+v)}catch(e){alert("Number: "+v)}}
+
+const method=document.getElementById("paymentMethod"), txField=document.getElementById("transactionField"), txInput=document.getElementById("transactionId");
+method.addEventListener("change",()=>{txField.style.display="block";txInput.required=true;txInput.placeholder=method.value==="Cash"?"Enter cash receipt/reference details":"Enter your mobile money transaction ID";});
+document.getElementById("paymentForm").addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.currentTarget,fd=new FormData(f),btn=document.getElementById("submitBtn"),s=document.getElementById("formStatus");
+ const amount=Number(fd.get("amount"));if(amount<2000){status(s,"Minimum contribution is UGX 2,000.");return}
+ btn.disabled=true;btn.textContent="Submitting…";
+ const row={full_name:String(fd.get("full_name")).trim(),phone:String(fd.get("phone")).trim(),amount,payment_method:fd.get("payment_method"),transaction_id:String(fd.get("transaction_id")||"").trim(),status:"pending"};
+ const {error}=await db.from("contributions").insert(row);
+ if(error)status(s,error.code==="23505"?"That transaction ID has already been submitted. Please check it.":error.message);
+ else{status(s,"Submission received. It will appear in Members Contributed after admin verification.",true);f.reset();txField.style.display="block";txInput.required=true;txInput.placeholder="Enter your transaction ID or cash reference"}
+ btn.disabled=false;btn.textContent="Submit contribution";
+});
+
+async function loadPublic(){
+ const {data,error}=await db.from("contributions").select("full_name,amount,approved_at,created_at").eq("status","approved").order("created_at",{ascending:true});
+ const body=document.getElementById("membersBody");
+ if(error){body.innerHTML='<tr><td colspan="4" class="empty">Could not load the list. Please refresh.</td></tr>';return}
+ if(!data.length){body.innerHTML='<tr><td colspan="4" class="empty">No approved contributions yet. Be the first to contribute.</td></tr>'}
+ else body.innerHTML=data.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.full_name)}</td><td class="amount">${money(r.amount)}</td><td>${dateFmt(r.approved_at||r.created_at)}</td></tr>`).join("");
+ const total=data.reduce((a,r)=>a+Number(r.amount),0);
+ document.getElementById("totalRaised").textContent="Total approved contributions: UGX "+money(total);
+ document.getElementById("progressMembers").textContent=money(data.length);
+ document.getElementById("progressTotal").textContent="UGX "+money(total);
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+async function isAdmin(){
+ const {data:userData}=await db.auth.getUser();if(!userData.user)return false;
+ const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",userData.user.id).maybeSingle();
+ return !error&&!!data;
+}
+async function showAdmin(){
+ const ok=await isAdmin();
+ document.getElementById("adminPanel").classList.toggle("show",ok);
+ document.getElementById("adminLogin").style.display=ok?"none":"block";
+ if(ok)await loadAdmin();
+}
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const fd=new FormData(e.currentTarget),s=document.getElementById("loginStatus");
+ const {error}=await db.auth.signInWithPassword({email:fd.get("email"),password:fd.get("password")});
+ if(error){status(s,error.message);return}
+ if(!(await isAdmin())){await db.auth.signOut();status(s,"This account has not been authorised as an administrator.");return}
+ status(s,"Signed in successfully.",true);await showAdmin();
+});
+document.getElementById("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();document.getElementById("adminPanel").classList.remove("show");document.getElementById("adminLogin").style.display="block"});
+async function loadAdmin(){
+ const {data,error}=await db.from("contributions").select("*").order("created_at",{ascending:false});
+ const pending=document.getElementById("pendingBody"),approved=document.getElementById("adminApprovedBody");
+ if(error){pending.innerHTML=`<tr><td colspan="5">${escapeHtml(error.message)}</td></tr>`;return}
+ const p=data.filter(x=>x.status==="pending"),a=data.filter(x=>x.status==="approved");
+ document.getElementById("adminSummary").textContent=`${p.length} pending · ${a.length} approved · UGX ${money(a.reduce((s,x)=>s+Number(x.amount),0))} approved`;
+ pending.innerHTML=p.length?p.map(x=>`<tr class="pending-row"><td><strong>${escapeHtml(x.full_name)}</strong><br>${escapeHtml(x.phone)}</td><td>${money(x.amount)}</td><td>${escapeHtml(x.payment_method)}<br><small>${escapeHtml(x.transaction_id||"Cash")}</small></td><td>${dateFmt(x.created_at)}</td><td><button class="btn gold" onclick="approve('${x.id}')">Approve</button><button class="btn danger" onclick="reject('${x.id}')">Reject</button></td></tr>`).join(""):'<tr><td colspan="5" class="empty">No pending submissions.</td></tr>';
+ approved.innerHTML=a.length?a.map(x=>`<tr><td>${escapeHtml(x.full_name)}</td><td>${money(x.amount)}</td><td>${escapeHtml(x.payment_method)}</td><td><button class="btn danger" onclick="removeContribution('${x.id}')">Delete</button></td></tr>`).join(""):'<tr><td colspan="4" class="empty">No approved contributions.</td></tr>';
+}
+async function approve(id){const {data:u}=await db.auth.getUser();const {error}=await db.from("contributions").update({status:"approved",approved_at:new Date().toISOString(),approved_by:u.user.id}).eq("id",id);if(error)alert(error.message);else{await loadAdmin();await loadPublic()}}
+async function reject(id){if(!confirm("Reject this contribution submission?"))return;const {error}=await db.from("contributions").update({status:"rejected"}).eq("id",id);if(error)alert(error.message);else await loadAdmin()}
+async function removeContribution(id){if(!confirm("Permanently delete this contribution?"))return;const {error}=await db.from("contributions").delete().eq("id",id);if(error)alert(error.message);else{await loadAdmin();await loadPublic()}}
+window.approve=approve;window.reject=reject;window.removeContribution=removeContribution;
+document.getElementById("cashForm").addEventListener("submit",async e=>{
+ e.preventDefault();const fd=new FormData(e.currentTarget),s=document.getElementById("cashStatus"),{data:u}=await db.auth.getUser();
+ const row={full_name:String(fd.get("full_name")).trim(),phone:String(fd.get("phone")).trim(),amount:Number(fd.get("amount")),payment_method:"Cash",status:"approved",approved_at:new Date().toISOString(),approved_by:u.user.id};
+ const {error}=await db.from("contributions").insert(row);
+ if(error)status(s,error.message);else{status(s,"Cash contribution recorded and approved.",true);e.currentTarget.reset();await loadAdmin();await loadPublic()}
+});
+
+function activateTab(id){document.querySelectorAll(".tabpage").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".tabbar [data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="members")loadPublic();if(id==="admin")showAdmin();window.scrollTo({top:0,behavior:"smooth"});}
+document.querySelectorAll(".tabbar [data-tab]").forEach(b=>b.addEventListener("click",()=>activateTab(b.dataset.tab)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>activateTab(b.dataset.go)));
+db.auth.onAuthStateChange(()=>{setTimeout(showAdmin,0)});
+loadPublic();showAdmin();
+
+</script>
+</body>
+</html>
