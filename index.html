@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -568,7 +567,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 
   status(s,"Welcome, "+currentAdminAlias+". Login successful.",true);
 
-  e.currentTarget.reset();
+  document.getElementById("loginForm").reset();
   await showAdmin();
 
  }catch(err){
