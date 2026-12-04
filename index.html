@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -604,12 +605,17 @@ async function showAdmin(){
  }
 }
 
+/* CORRECTED ADMIN LOGIN */
+
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
- const fd=new FormData(e.currentTarget);
+ // Capture the form before awaiting anything.
+ // e.currentTarget may become null after an await.
+ const form=e.currentTarget;
+ const fd=new FormData(form);
  const s=document.getElementById("loginStatus");
- const btn=e.currentTarget.querySelector("button");
+ const btn=form.querySelector("button");
 
  const username=String(fd.get("username")||"")
   .trim().toLowerCase().replace(/\s+/g," ");
@@ -656,7 +662,9 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 
   status(s,"Welcome, "+currentAdminAlias+". Login successful.",true);
 
-  e.currentTarget.reset();
+  // Use the captured form, not e.currentTarget.
+  form.reset();
+
   await showAdmin();
 
  }catch(err){
@@ -897,14 +905,16 @@ window.saveContribution=saveContribution;
 window.savePledge=savePledge;
 window.deletePledge=deletePledge;
 
-/* ADMIN CASH CONTRIBUTION */
+/* CORRECTED ADMIN CASH CONTRIBUTION FORM */
 
 document.getElementById("cashForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
  if(!isAdmin()||!currentAdminUser)return;
 
- const fd=new FormData(e.currentTarget);
+ // Capture the form before awaiting Supabase.
+ const form=e.currentTarget;
+ const fd=new FormData(form);
  const s=document.getElementById("cashStatus");
  const amount=Number(fd.get("amount"));
 
@@ -929,7 +939,7 @@ document.getElementById("cashForm").addEventListener("submit",async e=>{
   status(s,error.message);
  }else{
   status(s,"Cash contribution recorded and approved.",true);
-  e.currentTarget.reset();
+  form.reset();
   await loadAdmin();
   await loadPublic();
  }
@@ -967,4 +977,4 @@ showAdmin();
 
 </script>
 </body>
- </html>
+</html>
